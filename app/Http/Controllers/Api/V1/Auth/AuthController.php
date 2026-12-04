@@ -14,6 +14,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 
 class AuthController extends Controller
 {
@@ -80,6 +81,8 @@ class AuthController extends Controller
         $user = User::where('email', strtolower(trim($credentials['email'])))->first();
 
         if (! $user || ! Hash::check($credentials['password'], $user->password)) {
+            $this->logLoginProblem($request, $credentials['email'], 'invalid_credentials');
+
             return response()->json([
                 'message' => 'Email or password is incorrect.',
                 'code' => 'invalid_credentials',
@@ -87,6 +90,8 @@ class AuthController extends Controller
         }
 
         if (config('rishtahub.require_email_verification') && ! $user->hasVerifiedEmail()) {
+            $this->logLoginProblem($request, $credentials['email'], 'email_not_verified');
+
             return response()->json([
                 'message' => 'Please check your inbox and click the verification link before signing in.',
                 'code' => 'email_not_verified',
@@ -96,6 +101,8 @@ class AuthController extends Controller
         $user->load('profile');
 
         if ($user->role !== 'admin' && (! $user->profile || $user->profile->is_active === false)) {
+            $this->logLoginProblem($request, $credentials['email'], 'account_blocked');
+
             return response()->json([
                 'message' => EnsureAccountActive::BLOCKED_MESSAGE,
                 'code' => 'account_blocked',
@@ -137,5 +144,15 @@ class AuthController extends Controller
         $request->user()->currentAccessToken()->delete();
 
         return response()->json(null, 204);
+    }
+
+    // Security log: who (IP and a short fingerprint of the email, never the email or the password) and why it failed
+    private function logLoginProblem(Request $request, string $email, string $reason): void
+    {
+        Log::warning('auth.login_failed', [
+            'reason' => $reason,
+            'ip' => $request->ip(),
+            'email_fingerprint' => substr(sha1(strtolower(trim($email))), 0, 12),
+        ]);
     }
 }
