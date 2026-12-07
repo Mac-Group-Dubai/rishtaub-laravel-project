@@ -35,14 +35,17 @@ use App\Http\Middleware\EnsureAccountActive;
 use App\Http\Middleware\EnsureRole;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('v1')->group(function () {
+// Tries per minute per IP on register and login: 5 unless AUTH_RATE_LIMIT in .env says otherwise
+$authLimit = 'throttle:' . (int) config('rishtahub.auth_attempts', 5) . ',1';
+
+Route::prefix('v1')->group(function () use ($authLimit) {
 
     // ---------------------------------------------------------------
-    // Auth (register and login: 5 tries per minute per IP)
+    // Auth (register and login are rate limited by AUTH_RATE_LIMIT, 5 per minute by default)
     // ---------------------------------------------------------------
-    Route::prefix('auth')->group(function () {
-        Route::post('register', [AuthController::class, 'register'])->middleware('throttle:5,1');
-        Route::post('login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+    Route::prefix('auth')->group(function () use ($authLimit) {
+        Route::post('register', [AuthController::class, 'register'])->middleware($authLimit);
+        Route::post('login', [AuthController::class, 'login'])->middleware($authLimit);
         Route::post('email/resend', [AuthController::class, 'resendVerification'])->middleware('throttle:6,1');
         Route::get('email/verify/{id}/{hash}', VerifyEmailController::class)
             ->middleware(['signed', 'throttle:6,1'])

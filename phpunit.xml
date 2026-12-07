@@ -28,5 +28,6 @@
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="REQUIRE_EMAIL_VERIFICATION" value="true"/>
+        <env name="AUTH_RATE_LIMIT" value="5"/>
     </php>
 </phpunit>
