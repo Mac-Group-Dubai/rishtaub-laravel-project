@@ -35,6 +35,7 @@ use App\Http\Middleware\EnsureAccountActive;
 use App\Http\Middleware\EnsureRole;
 use Illuminate\Support\Facades\Route;
 
+
 // Tries per minute per IP on register and login: 5 unless AUTH_RATE_LIMIT in .env says otherwise
 $authLimit = 'throttle:' . (int) config('rishtahub.auth_attempts', 5) . ',1';
 
@@ -189,3 +190,6 @@ Route::prefix('v1')->group(function () use ($authLimit) {
         });
     });
 });
+
+// Profile photos: avatar and gallery
+require __DIR__ . '/photos.php';

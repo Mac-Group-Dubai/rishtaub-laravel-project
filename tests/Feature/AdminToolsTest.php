@@ -149,6 +149,8 @@ class AdminToolsTest extends ApiTestCase
         $this->as($bilal)->getJson('/api/v1/notifications?per_page=2')
             ->assertOk()->assertJsonCount(2, 'data')->assertJsonPath('meta.total', 3);
 
+        $this->flushHeaders();
+        app('auth')->forgetGuards();
         $this->getJson('/api/v1/notifications')->assertStatus(401);
     }
 

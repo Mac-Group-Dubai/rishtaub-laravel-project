@@ -232,6 +232,8 @@ class AuthTest extends ApiTestCase
             ->assertStatus(403);
 
         $admin = User::factory()->admin()->create();
+        app('auth')->forgetGuards();
+        $this->flushHeaders();
         $this->withToken($admin->createToken('test')->plainTextToken)
             ->getJson('/api/v1/admin/ping')
             ->assertOk()

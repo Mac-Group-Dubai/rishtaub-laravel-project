@@ -59,7 +59,7 @@ class RouteSmokeTest extends ApiTestCase
         return $u;
     }
 
-    private function call(string $method, string $uri, ?User $as): int
+    private function hit(string $method, string $uri, ?User $as): int
     {
         $this->app['auth']->forgetGuards();
         $this->flushHeaders();
@@ -87,7 +87,7 @@ class RouteSmokeTest extends ApiTestCase
 
         foreach ($actors as $name => $user) {
             foreach ($routes as [$method, $uri]) {
-                $status = $this->call($method, $uri, $user);
+                $status = $this->hit($method, $uri, $user);
 
                 if ($status >= 500) {
                     $crashes[] = "{$name}: {$method} /{$uri} -> {$status}";
@@ -116,7 +116,7 @@ class RouteSmokeTest extends ApiTestCase
                 continue;
             }
 
-            $status = $this->call($method, $uri, null);
+            $status = $this->hit($method, $uri, null);
 
             if ($status !== 401) {
                 $wrong[] = "{$method} /{$uri} -> {$status}";
@@ -138,7 +138,7 @@ class RouteSmokeTest extends ApiTestCase
                 continue;
             }
 
-            $status = $this->call($method, $uri, $member);
+            $status = $this->hit($method, $uri, $member);
 
             if ($status !== 403) {
                 $wrong[] = "{$method} /{$uri} -> {$status}";
