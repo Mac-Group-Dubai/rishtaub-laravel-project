@@ -1,0 +1,7 @@
+# crontab -e   (as the user that owns the project folder)
+
+# Laravel scheduler: removes expired login tokens every day
+* * * * * cd /var/www/rishtahub-api && php artisan schedule:run >> /dev/null 2>&1
+
+# Database backup every night at 02:30, keeps 14 days (the password lives in ~/.my.cnf, see docs/DEPLOYMENT.md)
+30 2 * * * mysqldump --single-transaction rishtahub | gzip > /var/backups/rishtahub-$(date +\%F).sql.gz && find /var/backups -name 'rishtahub-*.sql.gz' -mtime +14 -delete

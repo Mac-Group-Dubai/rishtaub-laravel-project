@@ -181,5 +181,6 @@ docs/                                 API.md, ERROR_FORMAT.md
 
 ## Deployment
 
-See the deployment checklist (Step 9) for server settings: `APP_DEBUG=false`, `php artisan config:cache`,
-`route:cache`, CORS limited to the website domain, daily logs.
+Step by step guide, scripts and the go-live checklist: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+Short version: `APP_DEBUG=false`, production `.env` (see `.env.production.example`), `./deploy/deploy.sh`
+(runs migrations and `php artisan optimize`), nginx or Apache pointing at `public/`, a cron job for the scheduler.

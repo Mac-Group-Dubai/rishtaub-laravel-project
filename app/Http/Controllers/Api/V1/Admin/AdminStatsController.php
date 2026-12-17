@@ -18,6 +18,12 @@ use Illuminate\Http\Request;
 // Numbers for the admin dashboard
 class AdminStatsController extends Controller
 {
+    // GET /api/v1/admin/ping   (quick check that the admin login works)
+    public function ping(): JsonResponse
+    {
+        return response()->json(['message' => 'admin ok']);
+    }
+
     // GET /api/v1/admin/stats/overview
     public function overview(): JsonResponse
     {

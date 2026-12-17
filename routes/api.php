@@ -35,7 +35,6 @@ use App\Http\Middleware\EnsureAccountActive;
 use App\Http\Middleware\EnsureRole;
 use Illuminate\Support\Facades\Route;
 
-
 // Tries per minute per IP on register and login: 5 unless AUTH_RATE_LIMIT in .env says otherwise
 $authLimit = 'throttle:' . (int) config('rishtahub.auth_attempts', 5) . ',1';
 
@@ -131,7 +130,7 @@ Route::prefix('v1')->group(function () use ($authLimit) {
         // Admin only (full control): /api/v1/admin/...
         // -----------------------------------------------------------
         Route::middleware(EnsureRole::class . ':admin')->prefix('admin')->name('admin.')->group(function () {
-            Route::get('ping', fn () => response()->json(['message' => 'admin ok']))->name('ping');
+            Route::get('ping', [AdminStatsController::class, 'ping'])->name('ping');
 
             Route::apiResource('plans', PlanController::class)
                 ->parameters(['plans' => 'plan']);
@@ -189,7 +188,4 @@ Route::prefix('v1')->group(function () use ($authLimit) {
             Route::get('ignored-profiles', [AdminActivityController::class, 'ignoredProfiles'])->name('ignored-profiles.index');
         });
     });
-});
-
-// Profile photos: avatar and gallery
-require __DIR__ . '/photos.php';
+});require __DIR__.'/photos.php';
